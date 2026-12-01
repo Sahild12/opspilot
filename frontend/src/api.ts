@@ -44,3 +44,16 @@ export function parseAnalysis(summary: string | null): Analysis | null {
     return null;
   }
 }
+
+export interface ErrorPoint {
+  minute: number;
+  errors: number;
+}
+
+export async function errorSeries(service: string, minutes = 30): Promise<ErrorPoint[]> {
+  const res = await fetch(
+    `http://localhost:8080/api/metrics/errors?service=${service}&minutes=${minutes}`
+  );
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+  return res.json();
+}

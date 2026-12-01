@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   type Incident,
+  type ErrorPoint,
   listIncidents,
   getIncident,
   resolveIncident,
   analyzeIncident,
   parseAnalysis,
+  errorSeries,
 } from "./api";
+import ErrorChart from "./ErrorChart";
 import "./App.css";
 
 export default function App() {
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [selected, setSelected] = useState<Incident | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [series, setSeries] = useState<ErrorPoint[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -20,6 +24,7 @@ export default function App() {
     try {
       const list = await listIncidents();
       setIncidents(list);
+      setSeries(await errorSeries("demo-shop"));
       const id = selectedId ?? list[0]?.id ?? null; // auto-pick newest
       if (id !== null) {
         if (selectedId === null) setSelectedId(id);
@@ -104,6 +109,8 @@ export default function App() {
           <div className="stat"><span>{incidents.length}</span><label>Total</label></div>
           <div className="stat"><span>{highestPeak}</span><label>Highest peak / min</label></div>
         </div>
+
+        <ErrorChart points={series} />
 
         {!selected ? (
           <p className="muted">No incident to show yet.</p>
